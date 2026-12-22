@@ -31,6 +31,15 @@ In Supabase Auth URL configuration, set the Site URL to the live frontend and al
 
 Copy [backend/.env.example](backend/.env.example) to `backend/.env` and [web/.env.example](web/.env.example) to `web/.env.local` on first setup. Keep local environment files out of Git.
 
+On macOS, run these commands from the repository root. The `-n` flag preserves any existing files.
+
+```sh
+cp -n backend/.env.example backend/.env
+cp -n web/.env.example web/.env.local
+```
+
+Fill in the Supabase settings in both files before starting the servers.
+
 | App | Variable | Purpose |
 | --- | --- | --- |
 | Backend | `PORT` | Local Express port, defaults to 3000 |
@@ -43,7 +52,29 @@ Copy [backend/.env.example](backend/.env.example) to `backend/.env` and [web/.en
 
 Next.js exposes `NEXT_PUBLIC_` variables at build time. Only public configuration belongs there. Track A uses the publishable key plus each user's JWT for database operations. The app does not require `SUPABASE_SECRET_KEY`. Reserve any administrative key for trusted provisioning outside the app.
 
-Start two PowerShell terminals at the repository root. Run `npm.cmd ci` on first setup or after lockfile changes.
+Open two terminals at the repository root and follow the section for your operating system. Run the `ci` step on first setup or after lockfile changes.
+
+### macOS · Terminal
+
+**Terminal 1 · Express**
+
+```sh
+cd backend
+npm ci
+npm run typecheck
+npm run dev
+```
+
+**Terminal 2 · Next.js**
+
+```sh
+cd web
+npm ci
+npm run typecheck
+npm run dev
+```
+
+### Windows · PowerShell
 
 **Terminal 1 · Express**
 
@@ -63,7 +94,11 @@ npm.cmd run typecheck
 npm.cmd run dev
 ```
 
-Open [localhost:3001](http://localhost:3001/) and [the local API health check](http://localhost:3000/api/health). Restart after changing environment files. Run `npm.cmd run build` in `web/` to check a production build.
+### Verify the local setup
+
+Open [localhost:3001](http://localhost:3001/) and [the local API health check](http://localhost:3000/api/health). Keep both terminals running while using the app. Press Ctrl+C in each terminal to stop the servers. Restart them after changing environment files.
+
+To check the production build, run `npm run build` on macOS or `npm.cmd run build` on Windows from the `web/` folder.
 
 ## API and verification
 
