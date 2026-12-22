@@ -7,6 +7,12 @@ import { matchesMlbPlayer } from "./lib/mlb.js";
 const router = Router();
 const statusSchema = z.enum(Constants.public.Enums.trade_target_status);
 const requiredText = z.string().trim().min(1);
+const listSchema = z.strictObject({
+  team: requiredText.optional(),
+  position: requiredText.optional(),
+  status: statusSchema.optional(),
+  sort: z.enum(["priority", "newest"]).default("priority"),
+});
 const createSchema = z.strictObject({
   player_name: requiredText,
   current_team: requiredText,
@@ -25,13 +31,23 @@ router.param("id", (_req, _res, next, id) => {
 });
 
 router.get("/", async (req, res, next) => {
-  const status = statusSchema.optional().safeParse(req.query.status);
-  if (!status.success) return next({ status: 400 });
+  const filters = listSchema.safeParse(req.query);
+  if (!filters.success) {
+    return next({ status: 400, publicMessage: "Invalid trade target filter or sort value." });
+  }
+  const { team, position, status, sort } = filters.data;
 
   let query = getSupabase().from("trade_targets").select("*");
-  if (status.data) query = query.eq("status", status.data);
+  if (team) query = query.eq("current_team", team);
+  if (position) query = query.eq("position", position);
+  if (status) query = query.eq("status", status);
 
-  const { data, error } = await query.order("priority").order("player_name").order("id");
+  if (sort === "newest") {
+    query = query.order("created_at", { ascending: false });
+  } else {
+    query = query.order("priority");
+  }
+  const { data, error } = await query.order("player_name").order("id");
   if (error) throw error;
   res.json(data);
 });

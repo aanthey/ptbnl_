@@ -34,6 +34,24 @@ header a:hover, .brand span { color: var(--lime); }
 main { width: min(90%, 68rem); margin: clamp(2rem, 6vw, 5rem) auto; }
 h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); margin: 0; }
 .heading { margin-bottom: 2rem; gap: .5rem; }
+.board-controls {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 3px double var(--ink);
+}
+.board-controls label { min-width: 0; font-size: .9rem; }
+.board-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3.5rem;
+  font-weight: 600;
+}
+@media (max-width: 780px) {
+  .board-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .button {
   font-size: 1.25rem;
   background: var(--lime);

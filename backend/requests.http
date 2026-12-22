@@ -16,6 +16,15 @@ GET {{players}}?search=Qzxqzxnomatch
 ### List all targets
 GET {{targets}}
 
+### Match all three filters, newest first
+GET {{targets}}?team=Los%20Angeles%20Dodgers&position=TWP&status=watching&sort=newest
+
+### Highest priority first (default)
+GET {{targets}}?sort=priority
+
+### Invalid sort (400)
+GET {{targets}}?sort=oldest
+
 ### Create a temporary target with default priority and status
 # @name createTarget
 POST {{targets}}
