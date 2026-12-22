@@ -1,0 +1,45 @@
+@targets = http://localhost:3000/api/trade-targets
+
+### List all targets
+GET {{targets}}
+
+### Create a temporary target with default priority and status
+# @name createTarget
+POST {{targets}}
+Content-Type: application/json
+
+{
+  "player_name": "Tomas Example",
+  "current_team": "Seattle",
+  "position": "RP",
+  "notes": "Temporary example"
+}
+
+### Fetch the target from the previous response
+GET {{targets}}/{{createTarget.response.body.$.id}}
+
+### Change status and clear notes
+PATCH {{targets}}/{{createTarget.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "status": "offer_made",
+  "notes": null
+}
+
+### Filter by status
+GET {{targets}}?status=offer_made
+
+### Invalid priority (400)
+PATCH {{targets}}/{{createTarget.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "priority": 6
+}
+
+### Delete the temporary target
+DELETE {{targets}}/{{createTarget.response.body.$.id}}
+
+### Confirm removal (404)
+GET {{targets}}/{{createTarget.response.body.$.id}}

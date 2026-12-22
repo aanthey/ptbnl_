@@ -1,12 +1,12 @@
 import express, { type ErrorRequestHandler } from "express";
-import { Constants } from "./database.types.js";
-import { getSupabase } from "./supabase.js";
+import tradeTargets from "./trade-targets.js";
 
 const app = express();
 
 app.use((req, res, next) => {
+  const path = req.path;
   res.on("finish", () => {
-    console.log(req.method, req.path, res.statusCode);
+    console.log(req.method, path, res.statusCode);
   });
   next();
 });
@@ -17,23 +17,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.get("/api/trade-targets", async (req, res, next) => {
-  const statuses = Constants.public.Enums.trade_target_status;
-  const status = statuses.find((value) => value === req.query.status);
-  if (req.query.status !== undefined && !status) {
-    return next({ status: 400 });
-  }
-
-  let query = getSupabase().from("trade_targets").select("*");
-  if (status) {
-    query = query.eq("status", status);
-  }
-
-  const { data, error } = await query.order("priority").order("player_name").order("id");
-  if (error) throw error;
-
-  res.json(data);
-});
+app.use("/api/trade-targets", tradeTargets);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Route not found" });
@@ -46,6 +30,11 @@ const handleError: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err.type === "entity.parse.failed") {
     res.status(400).json({ error: "Malformed JSON" });
+    return;
+  }
+
+  if (err.status === 404) {
+    res.status(404).json({ error: "Trade target not found" });
     return;
   }
 

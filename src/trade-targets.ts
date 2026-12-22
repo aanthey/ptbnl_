@@ -1,0 +1,90 @@
+import { Router } from "express";
+import { z } from "zod";
+import { Constants, type TablesInsert, type TablesUpdate } from "./database.types.js";
+import { getSupabase, getWriteClient } from "./supabase.js";
+
+const router = Router();
+const statusSchema = z.enum(Constants.public.Enums.trade_target_status);
+const requiredText = z.string().trim().min(1);
+const createSchema = z.strictObject({
+  player_name: requiredText,
+  current_team: requiredText,
+  position: requiredText,
+  mlb_player_id: z.int32().nullable().optional(),
+  notes: z.string().nullable().optional(),
+  priority: z.int().min(1).max(5).optional(),
+  status: statusSchema.optional(),
+});
+const updateSchema = createSchema.partial().refine((body) => Object.keys(body).length > 0);
+
+router.param("id", (_req, _res, next, id) => {
+  if (!z.guid().safeParse(id).success) return next({ status: 400 });
+  next();
+});
+
+router.get("/", async (req, res, next) => {
+  const status = statusSchema.optional().safeParse(req.query.status);
+  if (!status.success) return next({ status: 400 });
+
+  let query = getSupabase().from("trade_targets").select("*");
+  if (status.data) query = query.eq("status", status.data);
+
+  const { data, error } = await query.order("priority").order("player_name").order("id");
+  if (error) throw error;
+  res.json(data);
+});
+
+router.get("/:id", async (req, res, next) => {
+  const { data, error } = await getSupabase()
+    .from("trade_targets")
+    .select("*")
+    .eq("id", req.params.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return next({ status: 404 });
+  res.json(data);
+});
+
+router.post("/", async (req, res, next) => {
+  const result = createSchema.safeParse(req.body);
+  if (!result.success) return next({ status: 400 });
+
+  const target: TablesInsert<"trade_targets"> = result.data;
+  const { data, error } = await getWriteClient()
+    .from("trade_targets")
+    .insert(target)
+    .select()
+    .single();
+  if (error) throw error;
+  res.status(201).json(data);
+});
+
+router.patch("/:id", async (req, res, next) => {
+  const result = updateSchema.safeParse(req.body);
+  if (!result.success) return next({ status: 400 });
+
+  const changes: TablesUpdate<"trade_targets"> = result.data;
+  const { data, error } = await getWriteClient()
+    .from("trade_targets")
+    .update(changes)
+    .eq("id", req.params.id)
+    .select()
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return next({ status: 404 });
+  res.json(data);
+});
+
+router.delete("/:id", async (req, res, next) => {
+  const { data, error } = await getWriteClient()
+    .from("trade_targets")
+    .delete()
+    .eq("id", req.params.id)
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return next({ status: 404 });
+  res.json(data);
+});
+
+export default router;
