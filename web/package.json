@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
