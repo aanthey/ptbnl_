@@ -1,3 +1,4 @@
+import { apiFetch } from "../supabase";
 import { useEffect, useRef, useState } from "react";
 import { statuses, type Target } from "./targets";
 import "./drawer.css";
@@ -48,7 +49,7 @@ export default function TargetDrawer({ id, onClose, onSaved }: Props) {
     const controller = new AbortController();
     async function loadProfile() {
       try {
-        const response = await fetch("/api/mlb/players/" + mlbId, { signal: controller.signal });
+        const response = await apiFetch("/api/mlb/players/" + mlbId, { signal: controller.signal });
         if (!response.ok) throw new Error();
         setProfile(await response.json());
       } catch {
@@ -64,7 +65,7 @@ export default function TargetDrawer({ id, onClose, onSaved }: Props) {
     const controller = new AbortController();
     async function loadTarget() {
       try {
-        const response = await fetch("/api/trade-targets/" + id, {
+        const response = await apiFetch("/api/trade-targets/" + id, {
           signal: controller.signal, cache: "no-store",
         });
         if (response.status === 404) {

@@ -5,6 +5,24 @@ import { getPlayerProfile, searchPlayers } from "./lib/mlb.js";
 const app = express();
 
 app.use((req, res, next) => {
+  const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3001,http://127.0.0.1:3001")
+    .split(",").map(value => value.trim());
+  const origin = req.get("Origin");
+  res.vary("Origin");
+  if (origin && !allowedOrigins.includes(origin)) {
+    return next({ status: 403, publicMessage: "Origin not allowed." });
+  }
+  if (origin) res.set("Access-Control-Allow-Origin", origin);
+  if (req.method === "OPTIONS") {
+    res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
+
+app.use((req, res, next) => {
   const path = req.path;
   res.on("finish", () => {
     console.log(req.method, path, res.statusCode);
@@ -77,7 +95,7 @@ const handleError: ErrorRequestHandler = (err, _req, res, next) => {
     return;
   }
 
-  console.error(err);
+  console.error("Request failed", err.code ?? err.name ?? "Unknown error");
   res.status(500).json({ error: "Internal server error" });
 };
 

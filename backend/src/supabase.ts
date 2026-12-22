@@ -1,28 +1,39 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { RequestHandler } from "express";
 import type { Database } from "./database.types.js";
 
-let client: SupabaseClient<Database> | undefined;
-let writeClient: SupabaseClient<Database> | undefined;
+declare global {
+  namespace Express {
+    interface Locals {
+      db: SupabaseClient<Database>;
+      userId: string;
+    }
+  }
+}
 
-// dev.ts loads .env after importing the app, so initialize on the first query.
-export function getSupabase() {
+export const requireUser: RequestHandler = async (req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  const token = req.get("Authorization")?.match(/^Bearer ([^\s]+)$/i)?.[1];
+  if (!token) return next({ status: 401, publicMessage: "Please log in." });
+
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = process.env;
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    throw new Error("Missing Supabase configuration in the Express environment");
+    throw new Error("Missing Supabase configuration");
   }
 
-  client ??= createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  return client;
-}
-
-export function getWriteClient() {
-  const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    throw new Error("Missing Supabase server configuration for writes");
-  }
-
-  writeClient ??= createClient<Database>(SUPABASE_URL, SUPABASE_SECRET_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
+  // A fresh client keeps each request's identity separate, including concurrent requests.
+  const db = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  return writeClient;
-}
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data.user) {
+    if (error && (!error.status || error.status >= 500)) {
+      return next({ status: 503, publicMessage: "Authentication is unavailable." });
+    }
+    return next({ status: 401, publicMessage: "Invalid or expired session." });
+  }
+  res.locals.db = db;
+  res.locals.userId = data.user.id;
+  next();
+};

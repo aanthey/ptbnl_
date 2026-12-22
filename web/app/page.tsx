@@ -23,7 +23,7 @@ export default function Home() {
         <div>
           <h1>Player to be<br />named later</h1>
           <p>
-            Build a shortlist of MLB trade targets. Compare players, keep
+            Log in or sign up to build a private shortlist of MLB trade targets. Compare players, keep
             scouting notes, and track each deal from first look to final decision.
           </p>
           <Link className={`button ${styles.open}`} href="/board">

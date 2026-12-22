@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Constants, type TablesInsert, type TablesUpdate } from "./database.types.js";
-import { getSupabase, getWriteClient } from "./supabase.js";
+import { requireUser } from "./supabase.js";
 import { matchesMlbPlayer } from "./lib/mlb.js";
 
 const router = Router();
+router.use(requireUser);
 const statusSchema = z.enum(Constants.public.Enums.trade_target_status);
 const requiredText = z.string().trim().min(1);
 const listSchema = z.strictObject({
@@ -37,7 +38,8 @@ router.get("/", async (req, res, next) => {
   }
   const { team, position, status, sort } = filters.data;
 
-  let query = getSupabase().from("trade_targets").select("*");
+  let query = res.locals.db.from("trade_targets").select("*")
+    .eq("user_id", res.locals.userId);
   if (team) query = query.eq("current_team", team);
   if (position) query = query.eq("position", position);
   if (status) query = query.eq("status", status);
@@ -53,9 +55,10 @@ router.get("/", async (req, res, next) => {
 });
 
 router.get("/:id", async (req, res, next) => {
-  const { data, error } = await getSupabase()
+  const { data, error } = await res.locals.db
     .from("trade_targets")
     .select("*")
+    .eq("user_id", res.locals.userId)
     .eq("id", req.params.id)
     .maybeSingle();
   if (error) throw error;
@@ -75,7 +78,7 @@ router.post("/", async (req, res, next) => {
   } catch {
     return next({ status: 502, publicMessage: "MLB player verification is unavailable." });
   }
-  const { data, error } = await getWriteClient()
+  const { data, error } = await res.locals.db
     .from("trade_targets")
     .insert(target)
     .select()
@@ -89,9 +92,10 @@ router.patch("/:id", async (req, res, next) => {
   if (!result.success) return next({ status: 400 });
 
   const changes: TablesUpdate<"trade_targets"> = result.data;
-  const { data, error } = await getWriteClient()
+  const { data, error } = await res.locals.db
     .from("trade_targets")
     .update(changes)
+    .eq("user_id", res.locals.userId)
     .eq("id", req.params.id)
     .select()
     .maybeSingle();
@@ -101,9 +105,10 @@ router.patch("/:id", async (req, res, next) => {
 });
 
 router.delete("/:id", async (req, res, next) => {
-  const { data, error } = await getWriteClient()
+  const { data, error } = await res.locals.db
     .from("trade_targets")
     .delete()
+    .eq("user_id", res.locals.userId)
     .eq("id", req.params.id)
     .select("id")
     .maybeSingle();

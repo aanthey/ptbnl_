@@ -1,3 +1,4 @@
+import { apiFetch } from "../supabase";
 import { useState, type FormEvent } from "react";
 import TargetFields, { normalizeFields, type Fields } from "./target-fields";
 import type { Target } from "./targets";
@@ -33,7 +34,7 @@ export default function EditTarget({ target, onCancel, onSaved }: Props) {
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/trade-targets/" + target.id, {
+      const response = await apiFetch("/api/trade-targets/" + target.id, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes),

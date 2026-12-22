@@ -25,6 +25,7 @@ export type Database = {
           position: string
           priority: number
           status: Database["public"]["Enums"]["trade_target_status"]
+          user_id: string
         }
         ComputedFields: never
         Insert: {
@@ -37,6 +38,7 @@ export type Database = {
           position: string
           priority?: number
           status?: Database["public"]["Enums"]["trade_target_status"]
+          user_id?: string
         }
         Update: {
           created_at?: string
@@ -48,6 +50,7 @@ export type Database = {
           position?: string
           priority?: number
           status?: Database["public"]["Enums"]["trade_target_status"]
+          user_id?: string
         }
         Relationships: []
       }

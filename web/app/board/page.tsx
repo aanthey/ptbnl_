@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "../supabase";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -13,7 +14,7 @@ export default function TradeBoard() {
 
 async function loadTargets(query: string, signal: AbortSignal): Promise<Target[]> {
   const url = query ? "/api/trade-targets?" + query : "/api/trade-targets";
-  const response = await fetch(url, { cache: "no-store", signal });
+  const response = await apiFetch(url, { cache: "no-store", signal });
   if (!response.ok) throw new Error();
   return response.json();
 }
@@ -37,7 +38,7 @@ function Board() {
     setRemoving(target.id);
     setRemoveError("");
     try {
-      const response = await fetch("/api/trade-targets/" + target.id, { method: "DELETE" });
+      const response = await apiFetch("/api/trade-targets/" + target.id, { method: "DELETE" });
       if (!response.ok) throw new Error();
       setTargets(current => current?.filter(row => row.id !== target.id) ?? null);
       setAllTargets(current => current?.filter(row => row.id !== target.id) ?? null);

@@ -1,94 +1,92 @@
 # Player to Be Named Later (PTBNL_)
 
-[Visit the live site](https://ptbnl-web.vercel.app/) · [Open the trade board](https://ptbnl-web.vercel.app/board)
+[Live site](https://ptbnl-web.vercel.app/) · [My trade board](https://ptbnl-web.vercel.app/board) · [Live API](https://ptbnl-api.vercel.app) · [API health](https://ptbnl-api.vercel.app/api/health)
 
-PTBNL_ is a full-stack web app for building an MLB trade shortlist. Search for real players, rank potential targets, and keep scouting notes alongside regular-season stats.
+PTBNL_ is a private MLB trade shortlist. Each signed-in user can save players, compare regular-season stats, and manage their own scouting notes. The home page, MLB lookups and health check are public. **All trade target reads and writes are private.**
 
-## How to use the board
+## Using the board
 
-1. Choose **Add target**, type at least two letters of a player's name, and select an MLB search result.
-2. Review the club and position, set a priority from **1 (highest)** to **5 (lowest)**, and add optional scouting notes. New targets default to priority 3 and **Watching**.
-3. Select a player's name to open the scouting report. Use **Edit target** to update the report or move a player to **Contacted**, **Offer made**, **Acquired**, or **Passed**.
-4. Filter by club, position, and status, then sort by priority or newest first. Copy the URL to share the same view.
+1. Open Trade board and sign up with an email and password. If prompted, confirm your email, then return to the site and log in.
+2. Choose **Add target**, enter at least two letters and select an MLB player. Set the club, position, notes and priority (1 is highest). A new target defaults to Watching and priority 3.
+3. Select a player to see scouting notes and MLB stats. Edit the target or confirm removal on the board.
+4. Filter by club, position and status or sort by priority or newest first. The URL saves your view. Another person opening it sees only their own matching players.
 
-The board is shared. Anyone with access can add, edit, or remove targets without signing in. Keep sensitive information out of scouting notes.
 
-## How it works
+- [Next.js frontend](web/) uses React and TypeScript. The [account controls](web/app/auth.tsx) send email/password credentials directly to Supabase Auth. Supabase handles password storage. The browser restores the session with `getSession()` and listens for changes with `onAuthStateChange()`. Logging out clears the local session and unmounts the private board.
+- [The API helper](web/app/supabase.ts) sends the current access token as an Authorization bearer header to the Express deployment. Express never receives the password. [Middleware](backend/src/supabase.ts) asks Supabase Auth to verify the token with `getUser(token)`. Missing or invalid tokens get 401. Each request gets a separate Supabase client with the publishable key and that user's token.
+- [Express routes](backend/src/trade-targets.ts) reject ownership fields in request bodies. Reads, edits and deletes filter on the verified user ID. Another user's UUID gets the same 404 as a missing target.
+- [Database migrations](backend/supabase/migrations/) give `user_id` a default of `auth.uid()`. The column is required and references the Auth user. Column grants prevent clients from supplying or changing the owner. Four row-level security policies enforce ownership on SELECT, INSERT, UPDATE and DELETE, even for direct Supabase requests.
+- [CORS](backend/src/app.ts) accepts the exact configured origins, handles OPTIONS and permits Authorization and Content-Type. Production allows `https://ptbnl-web.vercel.app`, `http://localhost:3001` and `http://127.0.0.1:3001`. Requests without a browser Origin still need authentication to access targets.
 
-| Component | Role |
-| --- | --- |
-| [Frontend](web/) | Next.js App Router, React, and TypeScript render the board, forms, and scouting drawer. |
-| [Backend](backend/src/) | Express and TypeScript handle API requests. Zod validates inputs. |
-| [Database](backend/supabase/) | Supabase Postgres stores trade targets, priorities, statuses, and notes. |
-| [MLB client](backend/src/lib/mlb.ts) | The MLB Stats API supplies player search, identity verification, bios, and hitting and pitching stats. |
+## Local setup
 
-The browser calls `/api/*` on the frontend. [Next.js rewrites](web/next.config.ts) forward those requests to Express. The saved scouting report stays readable if MLB data is unavailable.
+Use Node.js 22 or newer, npm and a Supabase project with email/password Auth. Open this repository in VS Code.
 
-## Run locally
+For a fresh database, run the SQL files in [backend/supabase/migrations](backend/supabase/migrations/) once in filename order in Supabase's SQL Editor. The first migration creates the schema. Apply both ownership migrations before exposing the API. Existing pre-auth rows are retained in a private holding table until an administrator verifies the owner. New accounts start empty.
 
-Use Node.js 22 or newer, npm, and a Supabase project. Open the folder containing this README in VS Code. Both apps have their own `package.json` and lockfile.
+In Supabase Auth URL configuration, set the Site URL to the live frontend and allow its `/board` URL plus `http://localhost:3001/board` for local confirmation redirects.
 
-### 1. Configure Supabase
+Copy [backend/.env.example](backend/.env.example) to `backend/.env` and [web/.env.example](web/.env.example) to `web/.env.local` on first setup. Keep local environment files out of Git.
 
-For a new Supabase project, run the [trade targets migration](backend/supabase/migrations/20261222160228_create_trade_targets.sql) once in the Supabase SQL Editor. Skip this step if the project already has the schema. The board starts empty.
+| App | Variable | Purpose |
+| --- | --- | --- |
+| Backend | `PORT` | Local Express port, defaults to 3000 |
+| Backend | `SUPABASE_URL` | Supabase project URL |
+| Backend | `SUPABASE_PUBLISHABLE_KEY` | Auth verification and user-scoped database requests |
+| Backend | `CORS_ORIGINS` | Comma-separated frontend origins without trailing slashes |
+| Web | `NEXT_PUBLIC_API_URL` | Express origin without a trailing slash or /api suffix |
+| Web | `NEXT_PUBLIC_SUPABASE_URL` | Same Supabase project URL |
+| Web | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public client key for signup and login |
 
-From the repository root in PowerShell, create the backend environment file if it doesn't already exist.
+Next.js exposes `NEXT_PUBLIC_` variables at build time. Only public configuration belongs there. Track A uses the publishable key plus each user's JWT for database operations. The app does not require `SUPABASE_SECRET_KEY`. Reserve any administrative key for trusted provisioning outside the app.
 
-```powershell
-if (!(Test-Path backend/.env)) {
-  Copy-Item backend/.env.example backend/.env
-}
-```
+Start two PowerShell terminals at the repository root. Run `npm.cmd ci` on first setup or after lockfile changes.
 
-Fill in [the example variables](backend/.env.example) in `backend/.env`.
-
-| Variable | Value |
-| --- | --- |
-| `PORT` | Local Express port, default `3000` |
-| `SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Publishable key for reads |
-| `SUPABASE_SECRET_KEY` | Server secret for creating, editing, and deleting targets |
-
-Keep the secret key in the backend environment only. Never commit it or put it in `web/`.
-
-### 2. Start both apps
-
-Open two VS Code terminals at the repository root. Run `npm.cmd ci` on first setup and whenever the corresponding lockfile changes.
-
-**Terminal 1 — Express API**
+**Terminal 1 · Express**
 
 ```powershell
 cd backend
 npm.cmd ci
+npm.cmd run typecheck
 npm.cmd run dev
 ```
 
-**Terminal 2 — Next.js frontend**
+**Terminal 2 · Next.js**
 
 ```powershell
 cd web
 npm.cmd ci
+npm.cmd run typecheck
 npm.cmd run dev
 ```
 
-Open [Home](http://localhost:3001/) or the [Trade board](http://localhost:3001/board). Keep both terminals running. Press Ctrl+C in each to stop the servers.
+Open [localhost:3001](http://localhost:3001/) and [the local API health check](http://localhost:3000/api/health). Restart after changing environment files. Run `npm.cmd run build` in `web/` to check a production build.
 
-The frontend defaults to `http://127.0.0.1:3000` for Express. To change it, set `EXPRESS_ORIGIN` in `web/.env.local` using [web/.env.example](web/.env.example). Restart the affected server after changing environment variables.
+## API and verification
 
-## Checks and API examples
-
-Run `npm.cmd run typecheck` in each app folder. Run `npm.cmd run build` in `web/` to check the production build.
-
-The [API health check](http://localhost:3000/api/health) should return HTTP 200 with `{"status":"ok"}`. See [requests.http](backend/requests.http) for sample requests, including a complete create, edit, and delete flow.
+[requests.http](backend/requests.http) contains examples. Its optional local `PTBNL_TOKEN` variable is a short-lived test access token for REST Client. Never paste credentials into tracked files.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| GET | `/api/trade-targets` | List targets with optional `team`, `position`, `status`, and `sort=priority` or `sort=newest` |
-| POST | `/api/trade-targets` | Add a verified MLB player |
-| GET, PATCH, DELETE | `/api/trade-targets/:id` | Fetch, update, or remove a target by its saved UUID |
-| GET | `/api/mlb/players?search=Soto` | Search MLB players by name |
-| GET | `/api/mlb/players/:id` | Fetch a profile and regular-season stats by numeric MLB ID |
+| GET | `/api/health` | Public health check |
+| GET | `/api/mlb/players?search=Soto` | Search real MLB players |
+| GET | `/api/mlb/players/:id` | Bio and regular-season stats by MLB ID |
+| GET | `/api/trade-targets` | Private list with team, position, status and sort filters |
+| POST | `/api/trade-targets` | Save a verified player |
+| GET, PATCH, DELETE | `/api/trade-targets/:id` | Read, edit or remove your own target by UUID |
 
-## License
+### Two-account verification
 
-[MIT](LICENSE)
+Use two dedicated accounts and one disposable target per account. Check both directions.
+
+- In a private window, sign in, save a target, refresh and verify the email and target persist. Log out and verify the board requests login.
+- Confirm missing and invalid bearer tokens return 401. Verify each signed-in list contains only its owner's rows.
+- Using the other test account's ID for a target, expect GET, PATCH and DELETE to return 404. A request body containing `user_id` must be rejected.
+- Repeat through the Supabase Data API with the publishable key and each user's JWT. Cross-user operations must return no rows or a permission error. Read the row as its owner afterward to confirm it remains unchanged. Anonymous access must reveal nothing.
+- Check the browser preflight permits the production web origin and refuses unlisted origins.
+
+## Deployment
+
+The Vercel projects are `ptbnl-api` (Express, `backend/`) and `ptbnl-web` (Next.js, `web/`). Set each project's production variables separately as listed above. Deploy the API first, then rebuild and deploy the web app with the production API origin. Recheck both short production URLs in a private window after deployment.
+
+[MIT license](LICENSE)

@@ -1,3 +1,5 @@
+# Set PTBNL_TOKEN in your local REST Client environment. Never save a token here.
+@token = {{$processEnv PTBNL_TOKEN}}
 @targets = http://localhost:3000/api/trade-targets
 @players = http://localhost:3000/api/mlb/players
 
@@ -15,19 +17,24 @@ GET {{players}}?search=Qzxqzxnomatch
 
 ### List all targets
 GET {{targets}}
+Authorization: Bearer {{token}}
 
 ### Match all three filters, newest first
 GET {{targets}}?team=Los%20Angeles%20Dodgers&position=TWP&status=watching&sort=newest
+Authorization: Bearer {{token}}
 
 ### Highest priority first (default)
 GET {{targets}}?sort=priority
+Authorization: Bearer {{token}}
 
 ### Invalid sort (400)
 GET {{targets}}?sort=oldest
+Authorization: Bearer {{token}}
 
 ### Create a temporary target with default priority and status
 # @name createTarget
 POST {{targets}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -40,9 +47,11 @@ Content-Type: application/json
 
 ### Fetch the target from the previous response
 GET {{targets}}/{{createTarget.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Change status and clear notes
 PATCH {{targets}}/{{createTarget.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -52,9 +61,11 @@ Content-Type: application/json
 
 ### Filter by status
 GET {{targets}}?status=offer_made
+Authorization: Bearer {{token}}
 
 ### Invalid priority (400)
 PATCH {{targets}}/{{createTarget.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -63,6 +74,15 @@ Content-Type: application/json
 
 ### Delete the temporary target
 DELETE {{targets}}/{{createTarget.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Confirm removal (404)
 GET {{targets}}/{{createTarget.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Missing token (401)
+GET {{targets}}
+
+### Invalid token (401)
+GET {{targets}}
+Authorization: Bearer invalid

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "../../supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -28,7 +29,7 @@ export default function AddTarget() {
     const timer = setTimeout(async () => {
       const params = new URLSearchParams({ search });
       try {
-        const response = await fetch("/api/mlb/players?" + params, { signal: controller.signal });
+        const response = await apiFetch("/api/mlb/players?" + params, { signal: controller.signal });
         if (!response.ok) throw new Error();
         const players: Player[] = await response.json();
         if (controller.signal.aborted) return;
@@ -71,7 +72,7 @@ export default function AddTarget() {
     setSaving(true);
     setFailed(false);
     try {
-      const response = await fetch("/api/trade-targets", {
+      const response = await apiFetch("/api/trade-targets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

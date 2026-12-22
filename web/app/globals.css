@@ -25,6 +25,24 @@ header {
   border-bottom: 4px double var(--paper);
 }
 header a { text-decoration: none; font-weight: 600; }
+header { flex-wrap: wrap; }
+.account { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+.account span { font-size: .9rem; }
+.account button, .auth-switch {
+  font: inherit;
+  font-weight: 600;
+  padding: .3rem 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.account button { color: var(--lime); }
+.sheet.auth { max-width: 28rem; }
+.auth .button { justify-content: center; }
+.auth h1 { font-size: 3.6rem; }
 header a:hover, .brand span { color: var(--lime); }
 .brand, h1, thead, .button {
   font: 700 1.1rem/1 "Barlow Condensed", sans-serif;
