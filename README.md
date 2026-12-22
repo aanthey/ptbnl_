@@ -1,49 +1,94 @@
 # Player to Be Named Later (PTBNL_)
 
-An MLB trade target board with an Express API in `backend/` and a Next.js frontend in `web/`.
+[Visit the live site](https://ptbnl-web.vercel.app/) · [Open the trade board](https://ptbnl-web.vercel.app/board)
 
-## Local setup
+PTBNL_ is a full-stack web app for building an MLB trade shortlist. Search for real players, rank potential targets, and keep scouting notes alongside regular-season stats.
 
-Use Node.js 22 or newer and npm. Open the `ptbnl_` folder in VS Code and
-start two PowerShell terminals in that folder. If your prompt ends in
-`repos>`, run `cd ptbnl_` in each terminal first.
+## How to use the board
 
-Run `npm.cmd ci` inside each app folder after cloning or when its lockfile changes.
-For a fresh clone, copy `backend/.env.example` to `backend/.env` and fill in
-the Supabase URL, publishable key and server secret. Keep the secret in the backend.
+1. Choose **Add target**, type at least two letters of a player's name, and select an MLB search result.
+2. Review the club and position, set a priority from **1 (highest)** to **5 (lowest)**, and add optional scouting notes. New targets default to priority 3 and **Watching**.
+3. Select a player's name to open the scouting report. Use **Edit target** to update the report or move a player to **Contacted**, **Offer made**, **Acquired**, or **Passed**.
+4. Filter by club, position, and status, then sort by priority or newest first. Copy the URL to share the same view.
 
-### Terminal 1 — Express API
+The board is shared. Anyone with access can add, edit, or remove targets without signing in. Keep sensitive information out of scouting notes.
+
+## How it works
+
+| Component | Role |
+| --- | --- |
+| [Frontend](web/) | Next.js App Router, React, and TypeScript render the board, forms, and scouting drawer. |
+| [Backend](backend/src/) | Express and TypeScript handle API requests. Zod validates inputs. |
+| [Database](backend/supabase/) | Supabase Postgres stores trade targets, priorities, statuses, and notes. |
+| [MLB client](backend/src/lib/mlb.ts) | The MLB Stats API supplies player search, identity verification, bios, and hitting and pitching stats. |
+
+The browser calls `/api/*` on the frontend. [Next.js rewrites](web/next.config.ts) forward those requests to Express. The saved scouting report stays readable if MLB data is unavailable.
+
+## Run locally
+
+Use Node.js 22 or newer, npm, and a Supabase project. Open the folder containing this README in VS Code. Both apps have their own `package.json` and lockfile.
+
+### 1. Configure Supabase
+
+For a new Supabase project, run the [trade targets migration](backend/supabase/migrations/20261222160228_create_trade_targets.sql) once in the Supabase SQL Editor. Skip this step if the project already has the schema. The board starts empty.
+
+From the repository root in PowerShell, create the backend environment file if it doesn't already exist.
+
+```powershell
+if (!(Test-Path backend/.env)) {
+  Copy-Item backend/.env.example backend/.env
+}
+```
+
+Fill in [the example variables](backend/.env.example) in `backend/.env`.
+
+| Variable | Value |
+| --- | --- |
+| `PORT` | Local Express port, default `3000` |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key for reads |
+| `SUPABASE_SECRET_KEY` | Server secret for creating, editing, and deleting targets |
+
+Keep the secret key in the backend environment only. Never commit it or put it in `web/`.
+
+### 2. Start both apps
+
+Open two VS Code terminals at the repository root. Run `npm.cmd ci` on first setup and whenever the corresponding lockfile changes.
+
+**Terminal 1 — Express API**
 
 ```powershell
 cd backend
-npm.cmd run typecheck
+npm.cmd ci
 npm.cmd run dev
 ```
 
-Express listens on port 3000 by default. The server restarts automatically
-when you save changes to imported TypeScript files. Restart manually after
-editing `backend/.env`. Try the examples in `backend/requests.http`.
-
-### Terminal 2 — Next.js frontend
+**Terminal 2 — Next.js frontend**
 
 ```powershell
 cd web
+npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [Home](http://localhost:3001/) or the [Trade board](http://localhost:3001/board).
-Keep both terminals running. Press Ctrl+C in each to stop its server.
-To check the frontend production build, run `npm.cmd run build` from `web/`.
+Open [Home](http://localhost:3001/) or the [Trade board](http://localhost:3001/board). Keep both terminals running. Press Ctrl+C in each to stop the servers.
 
-## API health check
+The frontend defaults to `http://127.0.0.1:3000` for Express. To change it, set `EXPRESS_ORIGIN` in `web/.env.local` using [web/.env.example](web/.env.example). Restart the affected server after changing environment variables.
 
-Open [the health endpoint](http://localhost:3000/api/health) or run this in another terminal.
+## Checks and API examples
 
-```powershell
-curl.exe -i http://localhost:3000/api/health
-```
+Run `npm.cmd run typecheck` in each app folder. Run `npm.cmd run build` in `web/` to check the production build.
 
-Expect HTTP 200 and `{"status":"ok"}`.
+The [API health check](http://localhost:3000/api/health) should return HTTP 200 with `{"status":"ok"}`. See [requests.http](backend/requests.http) for sample requests, including a complete create, edit, and delete flow.
 
-`backend/src/app.ts` exports the Express app for Vercel. Only `backend/src/dev.ts` starts a local listener.
-Run Supabase CLI commands from `backend/` to use the migrations in `backend/supabase/`.
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/trade-targets` | List targets with optional `team`, `position`, `status`, and `sort=priority` or `sort=newest` |
+| POST | `/api/trade-targets` | Add a verified MLB player |
+| GET, PATCH, DELETE | `/api/trade-targets/:id` | Fetch, update, or remove a target by its saved UUID |
+| GET | `/api/mlb/players?search=Soto` | Search MLB players by name |
+| GET | `/api/mlb/players/:id` | Fetch a profile and regular-season stats by numeric MLB ID |
+
+## License
+
+[MIT](LICENSE)
