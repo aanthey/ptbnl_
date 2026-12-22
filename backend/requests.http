@@ -1,4 +1,14 @@
 @targets = http://localhost:3000/api/trade-targets
+@players = http://localhost:3000/api/mlb/players
+
+### Search MLB players
+GET {{players}}?search=Soto
+
+### Blank search (400)
+GET {{players}}?search=%20%20
+
+### No matches (200 with an empty array)
+GET {{players}}?search=Qzxqzxnomatch
 
 ### List all targets
 GET {{targets}}

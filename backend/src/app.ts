@@ -1,5 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import tradeTargets from "./trade-targets.js";
+import { searchPlayers } from "./lib/mlb.js";
 
 const app = express();
 
@@ -19,6 +20,20 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/trade-targets", tradeTargets);
 
+app.get("/api/mlb/players", async (req, res, next) => {
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+  if (search.length < 2) {
+    return next({ status: 400, publicMessage: "Search must be at least 2 characters." });
+  }
+
+  try {
+    const players = await searchPlayers(search);
+    res.json(players);
+  } catch {
+    next({ status: 502, publicMessage: "MLB player search is unavailable." });
+  }
+});
+
 app.use((_req, res) => {
   res.status(404).json({ error: "Route not found" });
 });
@@ -30,6 +45,11 @@ const handleError: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err.type === "entity.parse.failed") {
     res.status(400).json({ error: "Malformed JSON" });
+    return;
+  }
+
+  if (err.publicMessage) {
+    res.status(err.status).json({ error: err.publicMessage });
     return;
   }
 

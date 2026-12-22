@@ -1,6 +1,6 @@
 # Player to Be Named Later (PTBNL_)
 
-An MLB trade target board with an Express API at the repo root and a Next.js frontend in `web/`.
+An MLB trade target board with an Express API in `backend/` and a Next.js frontend in `web/`.
 
 ## Local setup
 
@@ -8,24 +8,26 @@ Use Node.js 22 or newer and npm. Open the `ptbnl_` folder in VS Code and
 start two PowerShell terminals in that folder. If your prompt ends in
 `repos>`, run `cd ptbnl_` in each terminal first.
 
-Run `npm.cmd ci` once per app after cloning or when its lockfile changes.
+Run `npm.cmd ci` inside each app folder after cloning or when its lockfile changes.
+For a fresh clone, copy `backend/.env.example` to `backend/.env` and fill in
+the Supabase URL, publishable key and server secret. Keep the secret in the backend.
 
 ### Terminal 1 — Express API
 
 ```powershell
-npm.cmd ci
+cd backend
 npm.cmd run typecheck
 npm.cmd run dev
 ```
 
-The server defaults to port 3000. To change it, copy `.env.example` to
-`.env` and edit `PORT` before starting the server.
+Express listens on port 3000 by default. The server restarts automatically
+when you save changes to imported TypeScript files. Restart manually after
+editing `backend/.env`. Try the examples in `backend/requests.http`.
 
 ### Terminal 2 — Next.js frontend
 
 ```powershell
 cd web
-npm.cmd ci
 npm.cmd run dev
 ```
 
@@ -43,4 +45,5 @@ curl.exe -i http://localhost:3000/api/health
 
 Expect HTTP 200 and `{"status":"ok"}`.
 
-`src/app.ts` exports the Express app for Vercel. Only `src/dev.ts` starts a local listener.
+`backend/src/app.ts` exports the Express app for Vercel. Only `backend/src/dev.ts` starts a local listener.
+Run Supabase CLI commands from `backend/` to use the migrations in `backend/supabase/`.
