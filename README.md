@@ -1,8 +1,8 @@
-# Player to Be Named Later (PTBNL_)
+[![PTBNL_ — Player to Be Named Later](docs/ptbnl.svg)](https://ptbnl-web.vercel.app/)
 
-[Live site](https://ptbnl-web.vercel.app/) · [My trade board](https://ptbnl-web.vercel.app/board) · [Live API](https://ptbnl-api.vercel.app) · [API health](https://ptbnl-api.vercel.app/api/health)
+**[Open the trade board](https://ptbnl-web.vercel.app/board)** · [Live site](https://ptbnl-web.vercel.app/) · [Live API](https://ptbnl-api.vercel.app) · [API health](https://ptbnl-api.vercel.app/api/health)
 
-PTBNL_ is a private MLB trade shortlist. Each signed-in user can save players, compare regular-season stats, and manage their own scouting notes. The home page, MLB lookups and health check are public. **All trade target reads and writes are private.**
+**Player to Be Named Later** is a private MLB trade board. Build a shortlist, compare regular-season stats, and keep scouting notes as trade talks progress.
 
 ## Using the board
 
@@ -11,6 +11,9 @@ PTBNL_ is a private MLB trade shortlist. Each signed-in user can save players, c
 3. Select a player to see scouting notes and MLB stats. Edit the target or confirm removal on the board.
 4. Filter by club, position and status or sort by priority or newest first. The URL saves your view. Another person opening it sees only their own matching players.
 
+## Architecture and privacy
+
+The home page, MLB lookups and health check are public. **Only the owner can read or change a saved target.**
 
 - [Next.js frontend](web/) uses React and TypeScript. The [account controls](web/app/auth.tsx) send email/password credentials directly to Supabase Auth. Supabase handles password storage. The browser restores the session with `getSession()` and listens for changes with `onAuthStateChange()`. Logging out clears the local session and unmounts the private board.
 - [The API helper](web/app/supabase.ts) sends the current access token as an Authorization bearer header to the Express deployment. Express never receives the password. [Middleware](backend/src/supabase.ts) asks Supabase Auth to verify the token with `getUser(token)`. Missing or invalid tokens get 401. Each request gets a separate Supabase client with the publishable key and that user's token.

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 264" width="1120" height="264" role="img" aria-labelledby="title">
+  <title id="title">PTBNL_ — Player to Be Named Later</title>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#faf6e9" opacity=".13"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop offset="0" stop-color="#123e31"/>
+      <stop offset=".76" stop-color="#123e31" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1120" height="264" fill="#123e31"/>
+  <rect width="1120" height="264" fill="url(#grid)"/>
+  <rect width="1120" height="264" fill="url(#fade)"/>
+  <g transform="translate(78 46) skewX(-10)" fill="#faf6e9" fill-rule="evenodd">
+    <path d="M0 116V0H44Q68 0 68 24V50Q68 75 44 75H27V116ZM27 22V53H36Q42 53 42 46V29Q42 22 36 22Z"/>
+    <path d="M74 0H146V23H124V116H96V23H74Z"/>
+    <path d="M155 0H198Q223 0 223 23V38Q223 51 211 56Q225 60 225 77V92Q225 116 200 116H155ZM182 21V46H190Q197 46 197 39V28Q197 21 190 21ZM182 67V95H192Q199 95 199 88V74Q199 67 192 67Z"/>
+    <path d="M237 116V0H264L287 64V0H311V116H284L261 53V116Z"/>
+    <path d="M326 0H354V93H389V116H326Z"/>
+    <path d="M398 97H466V116H398Z" fill="#c5ed57"/>
+  </g>
+  <text x="59" y="215" fill="#faf6e9" font-family="Arial, sans-serif" font-weight="bold" font-size="24" letter-spacing="2.6">PLAYER TO BE NAMED LATER</text>
+  <g transform="translate(883 228)" stroke="#faf6e9" fill="none" stroke-width="2">
+    <path d="M-164-164A232 232 0 0 1 164-164" opacity=".4"/>
+    <path d="M-138-138A195 195 0 0 1 138-138L0 0Z" fill="#faf6e9" fill-opacity=".06"/>
+    <path d="M-151-151L0 0 151-151M-70-70A99 99 0 0 1 70-70" opacity=".65"/>
+    <path d="M-55-55 0-110 55-55"/>
+    <circle cy="-55" r="10" opacity=".7"/>
+    <g fill="#c5ed57" stroke="none">
+      <path d="M-7-110l7-7 7 7-7 7ZM-62-55l7-7 7 7-7 7ZM48-55l7-7 7 7-7 7ZM-7-7H7V2L0 8-7 2Z"/>
+      <circle cx="61" cy="-153" r="6"/>
+    </g>
+    <path d="M5-10Q125-142 61-153" stroke="#c5ed57" stroke-dasharray="5 5"/>
+  </g>
+</svg>
