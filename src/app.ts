@@ -1,4 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
+import { Constants } from "./database.types.js";
+import { getSupabase } from "./supabase.js";
 
 const app = express();
 
@@ -13,6 +15,24 @@ app.use(express.json());
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+app.get("/api/trade-targets", async (req, res, next) => {
+  const statuses = Constants.public.Enums.trade_target_status;
+  const status = statuses.find((value) => value === req.query.status);
+  if (req.query.status !== undefined && !status) {
+    return next({ status: 400 });
+  }
+
+  let query = getSupabase().from("trade_targets").select("*");
+  if (status) {
+    query = query.eq("status", status);
+  }
+
+  const { data, error } = await query.order("priority").order("player_name").order("id");
+  if (error) throw error;
+
+  res.json(data);
 });
 
 app.use((_req, res) => {
