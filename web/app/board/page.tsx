@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { statuses, type Target } from "./targets";
+import TargetDrawer from "./target-drawer";
 
 export default function TradeBoard() {
   const [targets, setTargets] = useState<Target[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState("");
+  const [drawer, setDrawer] = useState<{ id: string; button: HTMLButtonElement } | null>(null);
 
   async function removeTarget(target: Target) {
     if (removing || !window.confirm(`Remove ${target.player_name} and their scouting notes from the board? This cannot be undone.`)) return;
@@ -45,6 +47,10 @@ export default function TradeBoard() {
 
   return (
     <>
+      {drawer && <TargetDrawer id={drawer.id} onClose={() => {
+        drawer.button.focus();
+        setDrawer(null);
+      }} />}
       <div className="heading">
         <h1>Trade board</h1>
         <Link className="button" href="/board/new"><span aria-hidden="true">＋</span> Add target</Link>
@@ -63,7 +69,12 @@ export default function TradeBoard() {
                 <tbody>
                   {targets.map(target => (
                     <tr key={target.id}>
-                      <th scope="row">{target.player_name}</th>
+                      <th scope="row">
+                        <button className="player-link" aria-haspopup="dialog"
+                          onClick={event => setDrawer({ id: target.id, button: event.currentTarget })}>
+                          {target.player_name}
+                        </button>
+                      </th>
                       <td>{target.current_team}</td>
                       <td>{target.position}</td>
                       <td><strong className="priority">{target.priority}</strong></td>

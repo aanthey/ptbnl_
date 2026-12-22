@@ -14,6 +14,7 @@ export type Player = {
 };
 
 export type Target = Player & {
+  notes: string | null;
   id: string;
   priority: number;
   status: keyof typeof statuses;

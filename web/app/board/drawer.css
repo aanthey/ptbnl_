@@ -1,0 +1,86 @@
+.player-link {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  padding: .4rem 0;
+  text-decoration: underline;
+  text-decoration-color: #8da58c;
+  text-underline-offset: 4px;
+}
+.player-link:hover { background: var(--lime); }
+body:has(.drawer[open]) { overflow: hidden; }
+.drawer {
+  margin: 0 0 0 auto;
+  width: min(100%, 31rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.drawer::backdrop { background: rgb(6 30 23 / 52%); }
+.drawer-top, .identity { display: flex; align-items: center; gap: 1rem; }
+.drawer-top, .drawer h2, .drawer h3 {
+  font: 700 1.4rem/1.1 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+}
+.drawer-top {
+  justify-content: space-between;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .8rem 1.5rem;
+  border-bottom: 3px solid var(--lime);
+}
+.drawer-top button {
+  font-size: 1.8rem;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.drawer article, .drawer > p { padding: 1.5rem; }
+.drawer h2 { font-size: 2.45rem; margin-bottom: .35rem; }
+.portrait {
+  position: relative;
+  width: 5rem;
+  height: 5rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #dce9c2;
+  border-radius: 50%;
+  font: bold 2rem "Barlow Condensed", sans-serif;
+  overflow: hidden;
+}
+.portrait img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #dce9c2;
+}
+.profile { border-top: 3px double var(--rule); padding-top: 1.25rem; }
+.profile p { margin: .6rem 0 1.5rem; }
+.stat-line { margin-top: 1rem; }
+.stat-line strong { font-size: .9rem; }
+.drawer .stat-line dl { margin: .4rem 0 0; font-variant-numeric: tabular-nums; }
+.drawer dl {
+  display: flex;
+  border-block: 1px solid var(--rule);
+  margin: 1.5rem 0;
+  padding: .9rem 0;
+}
+.drawer dl div { flex: 1; }
+.drawer dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.drawer dd { margin: .25rem 0 0; font-weight: 700; }
+.notes { white-space: pre-wrap; margin: .7rem 0 1.5rem; }

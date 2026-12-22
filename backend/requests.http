@@ -4,6 +4,9 @@
 ### Search MLB players
 GET {{players}}?search=Soto
 
+### Two-way MLB profile
+GET {{players}}/660271
+
 ### Blank search (400)
 GET {{players}}?search=%20%20
 

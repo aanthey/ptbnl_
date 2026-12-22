@@ -1,6 +1,6 @@
 import express, { type ErrorRequestHandler } from "express";
 import tradeTargets from "./trade-targets.js";
-import { searchPlayers } from "./lib/mlb.js";
+import { getPlayerProfile, searchPlayers } from "./lib/mlb.js";
 
 const app = express();
 
@@ -31,6 +31,20 @@ app.get("/api/mlb/players", async (req, res, next) => {
     res.json(players);
   } catch {
     next({ status: 502, publicMessage: "MLB player search is unavailable." });
+  }
+});
+
+app.get("/api/mlb/players/:id", async (req, res, next) => {
+  const id = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || !Number.isSafeInteger(id) || id < 1) {
+    return next({ status: 400, publicMessage: "Invalid MLB player ID." });
+  }
+  try {
+    const profile = await getPlayerProfile(id);
+    if (!profile) return next({ status: 404, publicMessage: "MLB player not found." });
+    res.json(profile);
+  } catch {
+    next({ status: 502, publicMessage: "MLB profile is unavailable." });
   }
 });
 
