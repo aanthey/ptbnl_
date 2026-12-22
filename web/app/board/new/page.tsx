@@ -31,10 +31,10 @@ export default function AddTarget() {
         const players: Player[] = await response.json();
         if (controller.signal.aborted) return;
         setResults(players);
-        setMessage(players.length ? "" : "No matches. You can enter the details manually.");
+        setMessage(players.length ? "" : "No matches. Try another MLB player.");
       } catch {
         if (!controller.signal.aborted) {
-          setMessage("MLB search failed. Edit the name to retry or enter details manually.");
+          setMessage("MLB search failed. Edit the name to retry.");
         }
       }
     }, 300);
@@ -65,7 +65,7 @@ export default function AddTarget() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || !selected?.mlb_player_id) return;
     submitting.current = true;
     setSaving(true);
     setFailed(false);
@@ -75,7 +75,7 @@ export default function AddTarget() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mlb_player_id: selected?.mlb_player_id ?? null,
+          mlb_player_id: selected.mlb_player_id,
           player_name: name.trim(),
           current_team: club.trim(),
           position: position.trim(),
@@ -101,7 +101,7 @@ export default function AddTarget() {
         <fieldset disabled={saving}>
           <div className="wide">
             <label htmlFor="player">Player name</label>
-            <input id="player" required autoComplete="off" placeholder="Search MLB or enter a name"
+            <input id="player" required autoComplete="off" placeholder="Search and select an MLB player"
               role="combobox" aria-autocomplete="list" aria-expanded={results.length > 0}
               aria-controls="players" aria-activedescendant={active >= 0 ? "player-" + active : undefined}
               value={name} onChange={event => editName(event.target.value)}
@@ -156,7 +156,7 @@ export default function AddTarget() {
           {failed && <div role="alert" className="wide">Couldn’t save this target. Check your details and try again.</div>}
           <div className="actions wide">
             <Link href="/board">Cancel</Link>
-            <button className="button" disabled={!name.trim() || !club.trim() || !position.trim()}>
+            <button className="button" disabled={!selected?.mlb_player_id || !club.trim() || !position.trim()}>
               {saving ? "Saving…" : "Save target"}
             </button>
           </div>

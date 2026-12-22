@@ -7,6 +7,23 @@ import { statuses, type Target } from "./targets";
 export default function TradeBoard() {
   const [targets, setTargets] = useState<Target[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState("");
+
+  async function removeTarget(target: Target) {
+    if (removing || !window.confirm(`Remove ${target.player_name} and their scouting notes from the board? This cannot be undone.`)) return;
+    setRemoving(target.id);
+    setRemoveError("");
+    try {
+      const response = await fetch("/api/trade-targets/" + target.id, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+      setTargets(current => current?.filter(row => row.id !== target.id) ?? null);
+    } catch {
+      setRemoveError(`Couldn’t remove ${target.player_name}. Please try again.`);
+    } finally {
+      setRemoving(null);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -37,10 +54,11 @@ export default function TradeBoard() {
         : !targets.length ? <p>Add your first target to start the board.</p>
         : (
           <>
+            {removeError && <p role="alert">{removeError}</p>}
             <div className="table-wrap">
               <table aria-label="Trade targets">
                 <thead>
-                  <tr><th>Player</th><th>Club</th><th>Position</th><th>Priority ↑</th><th>Status</th></tr>
+                  <tr><th>Player</th><th>Club</th><th>Position</th><th>Priority ↑</th><th>Status</th><th>Action</th></tr>
                 </thead>
                 <tbody>
                   {targets.map(target => (
@@ -50,6 +68,12 @@ export default function TradeBoard() {
                       <td>{target.position}</td>
                       <td><strong className="priority">{target.priority}</strong></td>
                       <td><span className={target.status}>{statuses[target.status]}</span></td>
+                      <td>
+                        <button className="remove" disabled={removing !== null}
+                          aria-label={`Remove ${target.player_name}`} onClick={() => removeTarget(target)}>
+                          {removing === target.id ? "Removing…" : "Remove"}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

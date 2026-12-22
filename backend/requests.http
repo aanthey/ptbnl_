@@ -19,9 +19,10 @@ POST {{targets}}
 Content-Type: application/json
 
 {
-  "player_name": "Tomas Example",
-  "current_team": "Seattle",
-  "position": "RP",
+  "mlb_player_id": 665742,
+  "player_name": "Juan Soto",
+  "current_team": "New York Mets",
+  "position": "LF",
   "notes": "Temporary example"
 }
 

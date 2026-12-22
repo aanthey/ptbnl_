@@ -49,6 +49,17 @@ h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); margin: 0; }
 }
 .button:hover { background: #d6ff73; }
 .button:disabled { opacity: .55; cursor: default; }
+.remove {
+  color: #913923;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: .45rem .8rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.remove:hover { background: #f7e3d6; }
+.remove:disabled { opacity: .6; cursor: wait; }
 .table-wrap { overflow-x: auto; border-bottom: 2px solid; }
 table { border-collapse: collapse; width: 100%; text-align: left; }
 th, td { padding: 1rem; border-bottom: 1px solid var(--rule); }
