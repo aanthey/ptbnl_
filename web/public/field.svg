@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 390">
+  <defs>
+    <pattern id="grass" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="22" height="44" fill="#fff" opacity=".055"/>
+    </pattern>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".85" fill="#123e31" opacity=".28"/>
+    </pattern>
+    <path id="park" d="M230 343 33 146 Q75 69 160 49 L178 31 H282 L300 49 Q385 69 427 146Z"/>
+    <g id="base" transform="rotate(45)">
+      <rect x="-5" y="-5" width="10" height="10" fill="#faf6e9"/>
+    </g>
+    <g id="fielder" fill="#c5ed57" stroke="#123e31" stroke-width="2">
+      <circle r="6"/>
+    </g>
+  </defs>
+  <circle cx="230" cy="192" r="189" fill="url(#dots)"/>
+  <g fill="none" stroke="#123e31" stroke-width="1.3">
+    <path d="M13 149 Q26 96 103 52 L126 63 M447 149 Q434 96 357 52 L334 63"/>
+    <path d="M20 166 204 350 Q230 376 256 350 L440 166"/>
+    <path d="m112 278 63 63 m173-63-63 63" stroke-width="5"/>
+    <use href="#park" fill="#c5ed57" stroke-width="2"/>
+  </g>
+  <use href="#park" transform="translate(230 343) scale(.96) translate(-230 -343)" fill="#123e31"/>
+  <use href="#park" fill="url(#grass)"/>
+  <path d="M230 343 120 233 A130 130 0 0 1 340 233Z" fill="#e4d6af"/>
+  <path d="M230 343 33 146 M230 343 427 146" stroke="#faf6e9" stroke-width="2"/>
+  <path d="m230 331-75-75 75-75 75 75Z" fill="#215c46"/>
+  <g stroke="#123e31" fill="none" stroke-width="1.4">
+    <path d="m230 343-87-87 87-87 87 87Z"/>
+    <circle cx="230" cy="256" r="17" fill="#e4d6af"/>
+    <path d="M224 256h12"/>
+    <path d="M210 323a28 28 0 1 0 40 0" fill="#e4d6af"/>
+  </g>
+  <use href="#base" x="143" y="256"/>
+  <use href="#base" x="230" y="169"/>
+  <use href="#base" x="317" y="256"/>
+  <path d="M224 335h12v7l-6 6-6-6Z" fill="#faf6e9" stroke="#123e31"/>
+  <use href="#fielder" x="230" y="85"/>
+  <use href="#fielder" x="113" y="151"/>
+  <use href="#fielder" x="347" y="151"/>
+  <use href="#fielder" x="230" y="256"/>
+  <use href="#fielder" x="170" y="192"/>
+  <use href="#fielder" x="290" y="192"/>
+  <use href="#fielder" x="133" y="223"/>
+  <use href="#fielder" x="327" y="223"/>
+  <path d="M237 332 Q407 92 314 91" stroke="#c5ed57" stroke-dasharray="5 5" stroke-width="2.4" fill="none"/>
+  <g transform="translate(302 91) rotate(30)">
+    <circle r="14" fill="#faf6e9" stroke="#123e31" stroke-width="2"/>
+    <path d="M-8-11 Q3 0-8 11 M8-11 Q-3 0 8 11" stroke="#ae4830" stroke-width="1.8" stroke-dasharray="2 1" fill="none"/>
+  </g>
+</svg>

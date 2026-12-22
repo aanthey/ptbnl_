@@ -1,0 +1,98 @@
+.intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 4%;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.intro h1 {
+  font-size: clamp(3rem, 7.9vw, 6.25rem);
+  line-height: .94;
+  letter-spacing: -.025em;
+}
+
+.intro p {
+  max-width: 31rem;
+  margin: 1.4rem 0 1.8rem;
+  font-size: clamp(1.05rem, 1.55vw, 1.22rem);
+  line-height: 1.6;
+}
+
+.open {
+  width: fit-content;
+  padding: .95rem 1.35rem;
+  gap: 1.4rem;
+}
+
+.open span { font: 1.5rem/1 system-ui; }
+
+.field {
+  width: 100%;
+  aspect-ratio: 460 / 390;
+  background: url("/field.svg") center / contain no-repeat;
+}
+
+.guide h2, .guide h3 {
+  font: 700 1.6rem/1.1 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.guide h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 2rem;
+}
+
+.guide h2::after {
+  content: "";
+  flex: 1;
+  border-top: 3px double var(--ink);
+}
+
+.guide ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  padding: 0;
+  margin: 1.6rem 0 0;
+}
+
+.guide li, .guide li:hover {
+  display: block;
+  cursor: auto;
+  padding: 0 clamp(1rem, 2.4vw, 2rem);
+  border: 0;
+  background: transparent;
+}
+
+.guide li:first-child { padding-left: 0; }
+.guide li:last-child { padding-right: 0; }
+.guide li + li { border-left: 1px solid var(--rule); }
+.guide h3 { display: flex; align-items: center; gap: .7rem; }
+
+.guide h3 span {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 2.1rem;
+  font-size: 1.15rem;
+  color: var(--lime);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+  padding-bottom: .2rem;
+}
+
+.guide p { margin: .7rem 0 0; line-height: 1.6; }
+
+@media (max-width: 760px) {
+  .intro, .guide ol { grid-template-columns: 1fr; }
+  .intro h1 { font-size: clamp(2.8rem, 13vw, 5rem); }
+  .field { display: none; }
+  .guide ol { gap: 1.35rem; }
+  .guide li, .guide li:hover { padding: 0; }
+  .guide li + li { border: 0; }
+  .guide p { margin: .4rem 0 0 2.6rem; }
+}
