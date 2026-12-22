@@ -25,6 +25,8 @@ body:has(.drawer[open]) { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .drawer::backdrop { background: rgb(6 30 23 / 52%); }
+.drawer .edit-button, .drawer form { margin-top: 1.25rem; }
+.drawer .edit-button { width: 100%; justify-content: center; }
 .drawer-top, .identity { display: flex; align-items: center; gap: 1rem; }
 .drawer-top, .drawer h2, .drawer h3 {
   font: 700 1.4rem/1.1 "Barlow Condensed", sans-serif;

@@ -8,6 +8,7 @@ import TargetDrawer from "./target-drawer";
 export default function TradeBoard() {
   const [targets, setTargets] = useState<Target[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState("");
   const [drawer, setDrawer] = useState<{ id: string; button: HTMLButtonElement } | null>(null);
@@ -20,6 +21,7 @@ export default function TradeBoard() {
       const response = await fetch("/api/trade-targets/" + target.id, { method: "DELETE" });
       if (!response.ok) throw new Error();
       setTargets(current => current?.filter(row => row.id !== target.id) ?? null);
+      setRevision(value => value + 1);
     } catch {
       setRemoveError(`Couldn’t remove ${target.player_name}. Please try again.`);
     } finally {
@@ -43,11 +45,11 @@ export default function TradeBoard() {
     }
     loadBoard();
     return () => controller.abort();
-  }, []);
+  }, [revision]);
 
   return (
     <>
-      {drawer && <TargetDrawer id={drawer.id} onClose={() => {
+      {drawer && <TargetDrawer id={drawer.id} onSaved={() => setRevision(value => value + 1)} onClose={() => {
         drawer.button.focus();
         setDrawer(null);
       }} />}

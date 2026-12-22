@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { statuses, type Player } from "../targets";
+import type { Player } from "../targets";
+import TargetFields, { normalizeFields, type Fields } from "../target-fields";
 
 export default function AddTarget() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [club, setClub] = useState("");
-  const [position, setPosition] = useState("");
+  const [fields, setFields] = useState<Fields>({
+    current_team: "", position: "", priority: 3, status: "watching", notes: null,
+  });
   const [selected, setSelected] = useState<Player | null>(null);
   const [results, setResults] = useState<Player[]>([]);
   const [active, setActive] = useState(-1);
@@ -56,8 +58,7 @@ export default function AddTarget() {
   function choose(player: Player) {
     setSelected(player);
     setName(player.player_name ?? name);
-    setClub(player.current_team ?? "");
-    setPosition(player.position ?? "");
+    setFields({ ...fields, current_team: player.current_team ?? "", position: player.position ?? "" });
     setResults([]);
     setActive(-1);
     setMessage("");
@@ -69,7 +70,6 @@ export default function AddTarget() {
     submitting.current = true;
     setSaving(true);
     setFailed(false);
-    const fields = new FormData(event.currentTarget);
     try {
       const response = await fetch("/api/trade-targets", {
         method: "POST",
@@ -77,11 +77,7 @@ export default function AddTarget() {
         body: JSON.stringify({
           mlb_player_id: selected.mlb_player_id,
           player_name: name.trim(),
-          current_team: club.trim(),
-          position: position.trim(),
-          priority: Number(fields.get("priority")),
-          status: fields.get("status"),
-          notes: String(fields.get("notes")).trim() || null,
+          ...normalizeFields(fields),
         }),
       });
       if (!response.ok) throw new Error();
@@ -136,27 +132,11 @@ export default function AddTarget() {
               ))}
             </ul>
           </div>
-          <label>Club<input required value={club} onChange={e => setClub(e.target.value)} /></label>
-          <label>Position<input required placeholder="e.g. SP" value={position} onChange={e => setPosition(e.target.value)} /></label>
-          <label>Priority
-            <select name="priority" defaultValue="3">
-              <option value="1">1 — Highest</option>
-              <option>2</option><option>3</option><option>4</option>
-              <option value="5">5 — Lowest</option>
-            </select>
-          </label>
-          <label>Status
-            <select name="status" defaultValue="watching">
-              {Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-          </label>
-          <label className="wide">Scouting notes <small>(optional)</small>
-            <textarea name="notes" rows={4} />
-          </label>
+          <TargetFields fields={fields} onChange={setFields} />
           {failed && <div role="alert" className="wide">Couldn’t save this target. Check your details and try again.</div>}
           <div className="actions wide">
             <Link href="/board">Cancel</Link>
-            <button className="button" disabled={!selected?.mlb_player_id || !club.trim() || !position.trim()}>
+            <button className="button" disabled={!selected?.mlb_player_id || !fields.current_team.trim() || !fields.position.trim()}>
               {saving ? "Saving…" : "Save target"}
             </button>
           </div>
